@@ -2,7 +2,7 @@
 
 [个人站点](https://baobaomi900901.github.io/) 使用 [vue3-blog](https://github.com/baobaomi900901/vue3-blog) 的 `main` 分支作为源码。请在源码仓库更新内容。
 
-[发布工作流](https://github.com/baobaomi900901/baobaomi900901.github.io/actions/workflows/build.yml) 每 30 分钟检查一次源码版本，有变化时构建并发布。点击 **Run workflow** 可立即重新发布。若 GitHub 因长期无活动停用定时任务，可在同一页面重新启用。
+源码仓库推送后会更新本仓库的 `.github/blog-revision`，触发[发布工作流](https://github.com/baobaomi900901/baobaomi900901.github.io/actions/workflows/build.yml) 构建并发布该版本。点击 **Run workflow** 可手动发布源码仓库 `main` 的最新版本。
 
 ## 原 VitePress 项目（保留源码）
 

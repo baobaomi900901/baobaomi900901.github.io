@@ -3,10 +3,8 @@ name: Publish vue3-blog
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/build.yml]
+    paths: [.github/blog-revision]
   workflow_dispatch:
-  schedule:
-    - cron: '17,47 * * * *'
 
 permissions:
   contents: read
@@ -16,38 +14,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check:
+  build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      revision: ${{ steps.source.outputs.revision }}
+    timeout-minutes: 15
     steps:
-      - name: Check the published version of vue3-blog
+      - name: Select the requested vue3-blog revision
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          revision=$(gh api repos/baobaomi900901/vue3-blog/commits/main --jq .sha)
-          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            live=$(curl -fsS --retry 2 --max-time 15 https://baobaomi900901.github.io/blog-revision.txt || true)
-            if [[ "$live" == "$revision" ]]; then
-              echo "Already published $revision"
-              exit 0
-            fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            revision=$(gh api repos/baobaomi900901/vue3-blog/commits/main --jq .sha)
+          else
+            revision=$(gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GITHUB_REPOSITORY/contents/.github/blog-revision?ref=$GITHUB_SHA")
           fi
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
-
-  build:
-    needs: check
-    if: needs.check.outputs.revision != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: baobaomi900901/vue3-blog
-          ref: ${{ needs.check.outputs.revision }}
+          ref: ${{ steps.source.outputs.revision }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
